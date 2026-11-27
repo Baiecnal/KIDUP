@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KID.UP — Owner Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="Styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="shell" id="shell">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <button class="sb-collapse-btn" onclick="toggleSidebar()" title="Collapse">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="sb-brand">
+      <div class="sb-mark">K</div>
+      <div>
+        <div class="sb-brandtext">KID.UP</div>
+        <div class="sb-brandsub">APPAREL OWNER</div>
+      </div>
+    </div>
+    <nav class="sb-nav" id="sbNav"></nav>
+    <div class="sb-foot">
+      <div class="sb-owner">
+        <div class="sb-avatar" id="sidebarOwnerInitials">JD</div>
+        <div class="sb-owner-meta">
+          <div class="sb-owner-name" id="sidebarOwnerName">Jamie Dela Cruz</div>
+          <div class="sb-owner-role">Owner</div>
+        </div>
+      </div>
+      <button class="sb-logout" onclick="ownerLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span>Log out</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+<div class="content">
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <h1>Dashboard Overview</h1>
+            <p>Quick view of orders, inventory, payments, customers, and recent system activity.</p>
+          </div>
+          <div>
+            <button class="btn btn-primary btn-sm" type="button" onclick="openSalesReportModal()">Export to PDF</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid dashboard-kpis" id="kpiGrid"></div>
+
+        <div class="card dashboard-section">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Recent Orders</div>
+              <div class="card-sub">Latest customer orders and their current status.</div>
+            </div>
+            <button class="btn btn-sm" onclick="navigate('orders')">View all orders</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Rider</th><th></th></tr></thead>
+              <tbody id="recentOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="split-2 dashboard-overview-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Products &amp; Inventory</div>
+                <div class="card-sub">Total products and current stock condition.</div>
+              </div>
+              <button class="btn btn-sm" onclick="navigate('inventory')">View inventory</button>
+            </div>
+            <div id="inventoryOverview"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Payment Information</div>
+                <div class="card-sub">Latest payments and payment status.</div>
+              </div>
+              <button class="btn btn-sm" onclick="navigate('payments')">View payments</button>
+            </div>
+            <div id="paymentOverview"></div>
+          </div>
+        </div>
+
+        <div class="split-2 dashboard-overview-grid">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Customer Information</div>
+                <div class="card-sub">Recently active customer accounts.</div>
+              </div>
+              <button class="btn btn-sm" onclick="navigate('customers')">View customers</button>
+            </div>
+            <div id="customerOverview"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Recent System Activities</div>
+                <div class="card-sub">Latest activity recorded in the owner system.</div>
+              </div>
+              <button class="btn btn-sm" onclick="navigate('activity')">View activity logs</button>
+            </div>
+            <div id="activityOverview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ORDERS ============ -->
+      <section class="page" id="page-orders">
+        <div class="page-head">
+          <div><h1>Orders</h1><p>Track and fulfill every order placed on KID.UP APPAREL.</p></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-inline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Search order ID or customer" oninput="ordersState.q=this.value;ordersState.page=1;renderOrders();"></div>
+              <select class="filter-select" onchange="ordersState.status=this.value;ordersState.page=1;renderOrders();">
+                <option value="">All statuses</option>
+                <option>Pending</option><option>Confirmed</option><option>Processing</option><option>Ready for Pickup</option><option>Shipped</option><option>Delivered</option>
+              </select>
+              <select class="filter-select" onchange="ordersState.payment=this.value;ordersState.page=1;renderOrders();">
+                <option value="">All payments</option>
+                <option>Paid</option><option>Pending</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Rider</th><th></th></tr></thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+          <div id="ordersEmpty"></div>
+          <div class="pagination" id="ordersPagination"></div>
+        </div>
+      </section>
+
+      <!-- ============ CUSTOMERS ============ -->
+      <section class="page" id="page-customers">
+        <div class="page-head">
+          <div><h1>Customers</h1><p>Everyone who has shopped with KID.UP APPAREL.</p></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-inline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input placeholder="Search name or email" oninput="customersState.q=this.value;customersState.page=1;renderCustomers();"></div>
+              <select class="filter-select" onchange="customersState.status=this.value;customersState.page=1;renderCustomers();">
+                <option value="">All customers</option><option>Active</option><option>Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Email</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Last Order</th><th>Status</th><th></th></tr></thead>
+              <tbody id="customersBody"></tbody>
+            </table>
+          </div>
+          <div id="customersEmpty"></div>
+          <div class="pagination" id="customersPagination"></div>
+        </div>
+      </section>
+
+      <!-- ============ PRODUCTS ============ -->
+      <section class="page" id="page-products">
+        <div class="page-head">
+          <div><h1>Products</h1><p>Manage the KID.UP APPAREL catalog.</p></div>
+          <div class="head-actions"><button class="btn btn-primary" onclick="openProductModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Add Product</button></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <select class="filter-select" onchange="productsState.status=this.value;productsState.page=1;renderProducts();">
+                <option value="">All statuses</option><option>Active</option><option>Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Product</th><th>SKU</th><th>Collection</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+          <div id="productsEmpty"></div>
+          <div class="pagination" id="productsPagination"></div>
+        </div>
+      </section>
+
+      <!-- ============ COLLECTIONS ============ -->
+      <section class="page" id="page-collections">
+        <div class="page-head">
+          <div><h1>Collections</h1><p>Curated drops and seasonal stories.</p></div>
+          <div class="head-actions"><button class="btn btn-primary" onclick="openCollectionModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>New Collection</button></div>
+        </div>
+        <div class="coll-grid" id="collectionsGrid"></div>
+      </section>
+
+      <!-- ============ INVENTORY ============ -->
+      <section class="page" id="page-inventory">
+        <div class="page-head">
+          <div><h1>Inventory</h1><p>Stock levels across every color and size variant.</p></div>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px;" id="invKpiGrid"></div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-head"><div class="card-title">Low stock alerts</div><div class="card-sub" id="lowStockCount"></div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Product</th><th>SKU</th><th>Color</th><th>Size</th><th>Current Stock</th><th>Reorder Level</th><th>Status</th></tr></thead>
+              <tbody id="lowStockBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div class="card-title">Inventory by product</div><div class="card-sub">Variant-level stock breakdown</div></div>
+          <div id="variantList"></div>
+        </div>
+      </section>
+
+      <!-- ============ PAYMENTS ============ -->
+      <section class="page" id="page-payments">
+        <div class="page-head">
+          <div><h1>Payments</h1><p>Every transaction processed through KID.UP APPAREL.</p></div>
+        </div>
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <select class="filter-select" onchange="paymentsState.status=this.value;paymentsState.page=1;renderPayments();">
+                <option value="">All statuses</option><option>Paid</option><option>Pending</option>
+              </select>
+              <select class="filter-select" onchange="paymentsState.method=this.value;paymentsState.page=1;renderPayments();">
+                <option value="">All methods</option><option>GCash</option><option>Bank Transfer</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Payment ID</th><th>Order ID</th><th>Customer</th><th>Method</th><th>Amount</th><th>Date</th><th>Reference</th><th>Status</th></tr></thead>
+              <tbody id="paymentsBody"></tbody>
+            </table>
+          </div>
+          <div id="paymentsEmpty"></div>
+          <div class="pagination" id="paymentsPagination"></div>
+        </div>
+      </section>
+
+      <!-- ============ RIDER MANAGEMENT ============ -->
+      <section class="page" id="page-riders">
+        <div class="page-head">
+          <div><h1>Rider Management</h1><p>Manage registered delivery riders and their contact information.</p></div>
+          <div class="head-actions">
+            <button class="btn btn-primary" onclick="openRiderModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+              Add Rider
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Registered Riders</div>
+              <div class="card-sub">View, add, and edit rider information. Rider assignment is managed from an order.</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rider ID</th><th>Rider Name</th><th>Contact Number</th><th>Address</th><th>Status</th><th>Assigned Orders</th><th></th></tr></thead>
+              <tbody id="ridersBody"></tbody>
+            </table>
+          </div>
+          <div id="ridersEmpty"></div>
+        </div>
+      </section>
+
+      <!-- ============ ACTIVITY LOG ============ -->
+      <section class="page" id="page-activity">
+        <div class="page-head">
+          <div><h1>Activity Log</h1><p>A record of every action taken in this dashboard.</p></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Timestamp</th><th>Owner</th><th>Action</th><th>Module</th><th>Description</th></tr></thead>
+              <tbody id="activityBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PROFILE ============ -->
+      <section class="page" id="page-profile">
+        <div class="page-head"><div><h1>Profile</h1><p>Manage the owner account and KID.UP APPAREL profile information.</p></div></div>
+        <div class="settings-grid profile-settings-stack">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">Business profile</div>
+            <div class="form-row"><label>Store name</label><input id="ownerStoreName" value="KID.UP APPAREL"></div>
+            <button class="btn btn-primary" type="button" onclick="saveBusinessProfile()">Save changes</button>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:14px;">Owner Information</div>
+
+            <div class="form-row">
+              <label>Owner name</label>
+              <input id="ownerProfileName" type="text" placeholder="Owner name">
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label>Email address</label>
+                <input id="ownerProfileEmail" type="email" placeholder="owner@example.com">
+              </div>
+
+              <div class="form-row">
+                <label>Contact number</label>
+                <input id="ownerProfilePhone" type="text" placeholder="+63 917 000 0000">
+              </div>
+            </div>
+
+            <button class="btn btn-primary" type="button" onclick="saveOwnerInformation()">Save owner information</button>
+
+            <div style="height:1px;background:var(--line);margin:26px 0;"></div>
+
+            <div class="card-title" style="margin-bottom:14px;">Change Password</div>
+
+            <div class="form-row">
+              <label>Current password</label>
+              <input id="ownerCurrentPassword" type="password" autocomplete="current-password">
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label>New password</label>
+                <input id="ownerNewPassword" type="password" autocomplete="new-password">
+              </div>
+
+              <div class="form-row">
+                <label>Confirm new password</label>
+                <input id="ownerConfirmPassword" type="password" autocomplete="new-password">
+              </div>
+            </div>
+
+            <button class="btn" type="button" onclick="changeOwnerPassword()">Change password</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">Shipping Fee Settings</div>
+            <p class="card-sub" style="margin-bottom:16px;">Set the default shipping fee for new customer checkouts. Existing orders and receipts keep the shipping fee that was originally saved with the order.</p>
+            <div class="form-row">
+              <label>Shipping fee (₱)</label>
+              <input id="ownerShippingFee" type="number" min="0" step="0.01" value="100.00" placeholder="Enter shipping fee">
+            </div>
+            <button class="btn btn-primary" type="button" onclick="saveShippingSetting()">Save shipping fee</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ORDER DETAILS DRAWER ===================== -->
+<div class="overlay" id="orderDrawerOverlay" onclick="if(event.target===this)closeDrawer('orderDrawerOverlay')">
+  <div class="drawer" id="orderDrawerContent"></div>
+</div>
+
+<!-- ===================== CUSTOMER PROFILE DRAWER ===================== -->
+<div class="overlay" id="customerDrawerOverlay" onclick="if(event.target===this)closeDrawer('customerDrawerOverlay')">
+  <div class="drawer" id="customerDrawerContent"></div>
+</div>
+
+<!-- ===================== SALES REPORT MODAL ===================== -->
+<div class="modal-overlay" id="salesReportModalOverlay" onclick="if(event.target===this)closeModal('salesReportModalOverlay')">
+  <div class="modal small">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title">Export Sales Report</div>
+        <div class="card-sub">Select a year and a month range to generate the PDF-ready report.</div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label for="salesYear">Year</label>
+      <input type="number" id="salesYear" min="2020" max="2100" value="2026">
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label for="salesFrom">From Month</label>
+        <select id="salesFrom"></select>
+      </div>
+
+      <div class="form-row">
+        <label for="salesTo">To Month</label>
+        <select id="salesTo"></select>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn" type="button" onclick="closeModal('salesReportModalOverlay')">Cancel</button>
+      <button class="btn btn-primary" type="button" onclick="exportSalesReport()">Export to PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PRODUCT MODAL ===================== -->
+<div class="modal-overlay" id="productModalOverlay" onclick="if(event.target===this)closeModal('productModalOverlay')">
+  <div class="modal" id="productModalContent"></div>
+</div>
+
+<!-- ===================== COLLECTION MODAL ===================== -->
+<div class="modal-overlay" id="collectionModalOverlay" onclick="if(event.target===this)closeModal('collectionModalOverlay')">
+  <div class="modal" id="collectionModalContent"></div>
+</div>
+
+<!-- ===================== RIDER MODAL ===================== -->
+<div class="modal-overlay" id="riderModalOverlay" onclick="if(event.target===this)closeModal('riderModalOverlay')">
+  <div class="modal" id="riderModalContent"></div>
+</div>
+
+<!-- ===================== CONFIRM MODAL ===================== -->
+<div class="modal-overlay" id="confirmModalOverlay" onclick="if(event.target===this)closeModal('confirmModalOverlay')">
+  <div class="modal small" id="confirmModalContent"></div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script src="app-auth.js"></script>
+<script src="db-bridge.js"></script>
+<script>const months=['January','February','March','April','May','June','July','August','September','October','November','December'];for(const id of ['salesFrom','salesTo']){const el=document.getElementById(id);months.forEach((m,i)=>el.add(new Option(m,i+1)));}document.getElementById('salesTo').value=12;document.getElementById('salesYear').value=new Date().getFullYear();</script>
+<script src="Owner.js"></script>
+</body>
+</html>

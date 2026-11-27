@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KID.UP — Customer Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+ 
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="logo" data-nav="home">KID.UP</a>
+      <nav class="primary-nav">
+        <button data-nav="home">Home</button>
+        <button data-nav="products">Products</button>
+        <button data-nav="collections">Collections</button>
+      </nav>
+      <div class="search-quick">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="quickSearch" type="text" placeholder="Search products or collections...">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" data-nav="profile" title="Profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Profile
+        </button>
+        <button class="icon-btn" data-nav="cart" title="Cart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Cart<span class="badge" id="cartBadge">0</span>
+        </button>
+        <button class="icon-btn" data-nav="orders" title="Orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h12l3 6-9 13L3 8z"/><path d="M3 8h18"/></svg>
+          Orders
+        </button>
+      </div>
+      <button class="burger" id="burgerBtn" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+ 
+  <main>
+ 
+    <!-- ============ HOME ============ -->
+    <section class="view active" id="view-home">
+      <div class="hero">
+        <div class="hero-inner">
+          <div>
+            <div class="kicker">Est. 2024 &mdash; Cebu</div>
+            <h1>KID.UP</h1>
+            <p class="tag">BUILT FOR THE NEXT GENERATION</p>
+            <button class="btn" data-nav="products">Shop Now</button>
+          </div>
+          <div class="hero-art" style="background-image:url('images/kiduphome.jpeg'); background-size:cover; background-position:center;"><div class="hero-stamp">STREETWEAR FOR KIDS</div></div>
+        </div>
+      </div>
+ 
+      <div class="wrap section">
+        <div class="section-head">
+          <h2>Featured Products</h2>
+          <a class="view-all" data-nav="products">View all &rarr;</a>
+        </div>
+        <div class="grid" id="featuredGrid"></div>
+      </div>
+ 
+      <div class="wrap section" style="padding-top:0;">
+        <div class="section-head">
+          <h2>All Collections</h2>
+          <a class="view-all" data-nav="collections">View all collections &rarr;</a>
+        </div>
+        <div class="coll-grid" id="homeCollGrid"></div>
+      </div>
+    </section>
+ 
+    <!-- ============ PRODUCTS ============ -->
+    <section class="view" id="view-products">
+      <div class="wrap section">
+        <div class="section-head"><h2>All Products</h2></div>
+        <div class="filters">
+          <select id="filterCollection">
+            <option value="">All Collections</option>
+          </select>
+          <select id="filterStock">
+            <option value="">All Availability</option>
+            <option value="in">In Stock</option>
+            <option value="out">No Stock</option>
+          </select>
+          <span class="result-count" id="productCount"></span>
+        </div>
+        <div class="grid" id="productsGrid"></div>
+      </div>
+    </section>
+ 
+    <!-- ============ COLLECTIONS ============ -->
+    <section class="view" id="view-collections">
+      <div class="wrap section">
+        <div class="section-head"><h2>All Collections</h2></div>
+        <div class="coll-grid" id="collectionsGrid"></div>
+      </div>
+    </section>
+ 
+    <!-- ============ SEARCH ============ -->
+    <section class="view" id="view-search">
+      <div class="wrap section">
+        <div class="section-head">
+          <h2>Results</h2>
+          <span class="result-count" id="searchCount"></span>
+        </div>
+        <div class="grid" id="searchGrid"></div>
+      </div>
+    </section>
+ 
+    <!-- ============ PROFILE ============ -->
+    <section class="view" id="view-profile">
+      <div class="wrap section">
+        <div class="section-head"><h2>My Profile</h2></div>
+        <div class="profile-card" id="profileView">
+          <div class="profile-head">
+            <div class="avatar" id="profileAvatar">?</div>
+            <div>
+              <div class="field" style="margin:0;"><label>Customer ID</label><div class="value" id="pCustId"></div></div>
+            </div>
+          </div>
+          <div class="field"><label>Full Name</label><div class="value" id="pName"></div></div>
+          <div class="field"><label>Email</label><div class="value" id="pEmail"></div></div>
+          <div class="field"><label>Phone Number <span class="required-star">*</span></label><div class="value" id="pPhone"></div></div>
+          <div class="profile-actions">
+            <button class="btn btn-small" id="editProfileBtn">Edit Profile</button>
+            <button class="btn ghost btn-small" id="changePwBtn" style="border-color:var(--ink);color:var(--ink);">Change Password</button>
+            <button class="btn btn-small" id="logoutBtn" style="background:var(--marker-red); color:var(--paper); border-color:var(--marker-red);">Logout</button>
+          </div>
+        </div>
+ 
+        <form class="profile-card" id="profileEditForm" style="display:none;">
+          <div class="field"><label>Full Name</label><input type="text" id="editName" required></div>
+          <div class="field"><label>Email</label><input type="email" id="editEmail" required></div>
+          <div class="field"><label>Phone Number <span class="required-star">*</span></label><input type="tel" id="editPhone" required inputmode="tel" maxlength="13" placeholder="09XXXXXXXXX or +639XXXXXXXXX"></div>
+          <div class="profile-actions">
+            <button type="submit" class="btn btn-small">Save Changes</button>
+            <button type="button" class="btn ghost btn-small" id="cancelEditBtn" style="border-color:var(--ink);color:var(--ink);">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+ 
+    <!-- ============ CART ============ -->
+    <section class="view" id="view-cart">
+      <div class="wrap section">
+        <div class="section-head"><h2>My Cart</h2></div>
+        <div id="cartContent"></div>
+      </div>
+    </section>
+ 
+    <!-- ============ ORDERS ============ -->
+    <section class="view" id="view-orders">
+      <div class="wrap section">
+        <div class="section-head"><h2>My Orders</h2></div>
+        <div id="ordersContent"></div>
+      </div>
+    </section>
+ 
+  </main>
+ 
+  <footer>
+    <div class="wrap">
+      <span class="logo">KID.UP</span>
+      <span>&copy; 2024 Kid.Up Clothing. All rights reserved.</span>
+    </div>
+  </footer>
+</div>
+ 
+<!-- ===== Product Details Modal ===== -->
+<div class="modal-backdrop" id="productModalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><h3 id="pmName"></h3><button class="modal-close" data-close="productModalBackdrop">&times;</button></div>
+    <div class="modal-body" id="productModalBody"></div>
+  </div>
+</div>
+ 
+<!-- ===== Change Password Modal ===== -->
+<div class="modal-backdrop" id="pwModalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><h3>Change Password</h3><button class="modal-close" data-close="pwModalBackdrop">&times;</button></div>
+    <div class="modal-body">
+      <form id="pwForm">
+        <div class="field"><label>Current Password</label><input type="password" required></div>
+        <div class="field"><label>New Password</label><input type="password" required></div>
+        <div class="field"><label>Confirm New Password</label><input type="password" required></div>
+        <button type="submit" class="btn full">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+ 
+
+<!-- ===== Checkout / Order Summary Modal ===== -->
+<div class="modal-backdrop" id="checkoutModalBackdrop">
+  <div class="modal checkout-modal">
+    <div class="modal-head">
+      <h3>Order Summary</h3>
+      <button class="modal-close" data-close="checkoutModalBackdrop">&times;</button>
+    </div>
+    <div class="modal-body" id="checkoutModalBody"></div>
+  </div>
+</div>
+
+<!-- ===== Receipt Modal ===== -->
+<div class="modal-backdrop" id="receiptModalBackdrop">
+  <div class="modal">
+    <div class="modal-head"><h3>Receipt</h3><button class="modal-close" data-close="receiptModalBackdrop">&times;</button></div>
+    <div class="modal-body" id="receiptBody"></div>
+  </div>
+</div>
+ 
+<!-- ===== Login / Register / Owner Modal ===== -->
+<div class="modal-backdrop" id="authModalBackdrop">
+  <div class="modal auth-modal">
+    <div class="modal-head"><h3 id="authTitle">Welcome Back</h3><button class="modal-close" data-close="authModalBackdrop">&times;</button></div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Login</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+      </div>
+
+      <form id="loginForm" class="auth-panel" data-panel="login">
+        <p class="auth-note">Customer and owner login</p>
+        <div class="field"><label>Email or Owner Username</label><input type="text" id="loginEmail" required placeholder="you@example.com"></div>
+        <div class="field"><label>Password <span class="required-star">*</span></label><input type="password" id="loginPassword" required placeholder="Your password"></div>
+        <button type="submit" class="btn full">Log In</button>
+        <p class="auth-switch">No account yet? <button type="button" data-auth-tab="register">Register</button></p>
+      </form>
+
+      <form id="registerForm" class="auth-panel" data-panel="register" style="display:none;">
+        <p class="auth-note">Create a customer account</p>
+        <div class="registration-names"><div class="field"><label for="regFirstName">First Name <span class="required-star">*</span></label><input type="text" id="regFirstName" maxlength="50" autocomplete="given-name" required></div><div class="field"><label for="regLastName">Last Name <span class="required-star">*</span></label><input type="text" id="regLastName" maxlength="50" autocomplete="family-name" required></div></div>
+        <div class="field"><label>Email <span class="required-star">*</span></label><input type="email" id="regEmail" placeholder="name@example.com" autocomplete="email" required></div>
+        <div class="field"><label>Phone Number <span class="required-star">*</span></label><input type="tel" id="regPhone" required inputmode="tel" maxlength="13" placeholder="09XXXXXXXXX or +639XXXXXXXXX"></div>
+        <div class="field"><label>Password <span class="required-star">*</span></label><input type="password" id="regPassword" required minlength="8"></div>
+        <div class="field"><label>Confirm Password <span class="required-star">*</span></label><input type="password" id="regConfirm" required minlength="8"></div>
+        <button type="submit" class="btn full">Create Account</button>
+        <p class="auth-switch">Already registered? <button type="button" data-auth-tab="login">Log In</button></p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+ 
+<script src="app-auth.js"></script>
+<script src="db-bridge.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
